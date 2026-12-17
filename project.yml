@@ -1,0 +1,64 @@
+# XcodeGen spec for the App Store build of MetaScrub.
+# Run ./setup_xcode.sh, which fetches ExifTool and turns this file into MetaScrub.xcodeproj.
+name: MetaScrub
+
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  MetaScrub:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+      - path: Resources/Assets.xcassets
+      - path: Resources/categories.json
+        buildPhase: resources
+      - path: Resources/scrub_exiftool_config.pl
+        buildPhase: resources
+      - path: Resources/AppLogo.png
+        buildPhase: resources
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      # ExifTool (Perl script + its library), copied as a folder into Contents/Resources/exiftool
+      - path: Vendor/bundle/exiftool
+        type: folder
+        buildPhase: resources
+
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: MetaScrub
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.photography
+        NSHumanReadableCopyright: "MetaScrub. Includes ExifTool by Phil Harvey (Artistic License)."
+        ITSAppUsesNonExemptEncryption: false
+
+    entitlements:
+      path: Generated/MetaScrub.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.files.bookmarks.app-scope: true
+
+    settings:
+      base:
+        PRODUCT_NAME: MetaScrub
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.metascrub
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: "YES"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        COMBINE_HIDPI_IMAGES: "YES"
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
